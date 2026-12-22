@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!-- build:2026-12-23 00:47 -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f2438">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="酒度">
+<meta name="description" content="酒精计读数换算 20℃ 标准酒度、降度加水量、并勾配比，离线可用">
+<title>酒精度换算计算器</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--u:calc(min(100vw,480px)/750)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{min-height:100vh;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
+#app{max-width:480px;margin:0 auto;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+input{font-family:inherit;-webkit-appearance:none;appearance:none;outline:none}
+</style>
+<style>
+html,body{
+  background:#eef1f5;
+  color:#12202e;
+  font-size:calc(var(--u)*28);
+  line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+.wrap{padding:0 calc(var(--u)*22) calc(var(--u)*60)}
+.card{background:#fff;border:calc(var(--u)*1) solid #d9dfe7;border-radius:calc(var(--u)*24);padding:calc(var(--u)*28) calc(var(--u)*26);margin:calc(var(--u)*20) 0}
+.card-title{font-size:calc(var(--u)*30);font-weight:700}
+.card-lead{font-size:calc(var(--u)*24);color:#5c6b7c;margin-top:calc(var(--u)*6)}
+.field{margin-top:calc(var(--u)*24)}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(var(--u)*24);color:#5c6b7c;margin-bottom:calc(var(--u)*10)}
+.lbl .l-name{font-size:calc(var(--u)*26);color:#12202e;font-weight:600}
+.row{display:flex;align-items:stretch}
+.sbtn{
+  width:calc(var(--u)*104);min-height:calc(var(--u)*96);border:calc(var(--u)*1) solid #d9dfe7;background:#f2f5f8;border-radius:calc(var(--u)*18);
+  display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*40);color:#12202e;
+}
+.sbtn.a{background:#e2e9f0}
+.num{
+  flex:1;min-width:0;margin:0 calc(var(--u)*14);border:calc(var(--u)*1) solid #d9dfe7;border-radius:calc(var(--u)*18);background:#fff;
+  text-align:center;font-size:calc(var(--u)*40);font-weight:700;color:#0d1c2b;min-height:calc(var(--u)*96);line-height:calc(var(--u)*96);
+}
+.num.focus{border-color:#0f6b5c}
+.chips{display:flex;flex-wrap:wrap;margin-top:calc(var(--u)*16)}
+.chip{
+  border:calc(var(--u)*1) solid #d9dfe7;background:#f2f5f8;border-radius:calc(var(--u)*999);padding:calc(var(--u)*12) calc(var(--u)*26);
+  font-size:calc(var(--u)*26);color:#5c6b7c;margin:0 calc(var(--u)*14) calc(var(--u)*12) 0;
+}
+.seg{display:flex;margin-top:calc(var(--u)*20)}
+.seg .sg{
+  flex:1;min-width:0;border:calc(var(--u)*1) solid #d9dfe7;background:#f2f5f8;color:#5c6b7c;
+  text-align:center;padding:calc(var(--u)*18) calc(var(--u)*4);font-size:calc(var(--u)*26);font-weight:600;
+}
+.seg .sg:first-child{border-radius:calc(var(--u)*16) 0 0 calc(var(--u)*16)}
+.seg .sg:last-child{border-radius:0 calc(var(--u)*16) calc(var(--u)*16) 0}
+.seg .sg.on{background:#e4f2ef;border-color:#0f6b5c;color:#0f6b5c}
+.calcnote{font-size:calc(var(--u)*24);color:#5c6b7c;background:#f2f5f8;border-radius:calc(var(--u)*16);padding:calc(var(--u)*14) calc(var(--u)*18);margin-top:calc(var(--u)*14)}
+.calcnote .hl{color:#0f6b5c;font-size:calc(var(--u)*30);font-weight:700}
+.alert{background:#fdf1e3;color:#b4530a;border:calc(var(--u)*1) solid #f0d3ae;border-radius:calc(var(--u)*16);padding:calc(var(--u)*16) calc(var(--u)*18);font-size:calc(var(--u)*24);margin:calc(var(--u)*18) 0}
+.result{background:linear-gradient(160deg,#0f2438,#14505c);color:#fff;border-radius:calc(var(--u)*24);padding:calc(var(--u)*28) calc(var(--u)*26);margin:calc(var(--u)*20) 0}
+.rcap{font-size:calc(var(--u)*24);color:#a9c6d4}
+.rmain{display:flex;align-items:flex-end;margin-top:calc(var(--u)*6)}
+.big{font-size:calc(var(--u)*112);font-weight:800;line-height:1.05;color:#fff}
+.runit{font-size:calc(var(--u)*32);font-weight:600;color:#a9c6d4;margin-left:calc(var(--u)*10);padding-bottom:calc(var(--u)*10)}
+.rmain2{display:flex;align-items:flex-end;margin-top:calc(var(--u)*14)}
+.big2{font-size:calc(var(--u)*62);font-weight:800;line-height:1.1;color:#fff}
+.runit2{font-size:calc(var(--u)*26);color:#a9c6d4;margin-left:calc(var(--u)*10);padding-bottom:calc(var(--u)*8)}
+.rcap2{font-size:calc(var(--u)*24);color:#a9c6d4;margin-right:calc(var(--u)*14);padding-bottom:calc(var(--u)*10)}
+.rnote{font-size:calc(var(--u)*24);color:#a9c6d4;margin-top:calc(var(--u)*12)}
+.cells{display:flex;flex-wrap:wrap;margin-top:calc(var(--u)*20)}
+.cell{width:33.333%;box-sizing:border-box;padding:calc(var(--u)*6) calc(var(--u)*10) calc(var(--u)*6) 0}
+.cell.w50{width:50%}
+.ck{font-size:calc(var(--u)*22);color:#a9c6d4}
+.cv{font-size:calc(var(--u)*32);font-weight:700;color:#fff;margin-top:calc(var(--u)*2);word-break:break-all}
+.tbl{margin-top:calc(var(--u)*8)}
+.tr{display:flex;border-bottom:calc(var(--u)*1) solid #d9dfe7;padding:calc(var(--u)*14) 0}
+.tr.hd .tc{font-size:calc(var(--u)*22);color:#5c6b7c;font-weight:600}
+.tr.cur{background:#e4f2ef;border-radius:calc(var(--u)*10)}
+.tr.cur .tc{color:#0f6b5c;font-weight:700}
+.tc{flex:1;min-width:0;font-size:calc(var(--u)*26);text-align:right;padding:0 calc(var(--u)*6)}
+.tc.l{text-align:left;padding-left:0}
+.hint{font-size:calc(var(--u)*22);color:#5c6b7c;line-height:1.8;margin-top:calc(var(--u)*16)}
+.nav{display:flex;background:#fff;border:calc(var(--u)*1) solid #d9dfe7;border-radius:calc(var(--u)*18);overflow:hidden;margin-top:calc(var(--u)*4)}
+.nav .nv{flex:1;min-width:0;text-align:center;padding:calc(var(--u)*16) calc(var(--u)*2);font-size:calc(var(--u)*24);color:#5c6b7c}
+.nav .nv.on{background:#0f6b5c;color:#fff;font-weight:700}
+.head{padding:calc(var(--u)*26) calc(var(--u)*4) calc(var(--u)*6)}
+.head .ht{font-size:calc(var(--u)*34);font-weight:700}
+.head .hs{font-size:calc(var(--u)*24);color:#5c6b7c;margin-top:calc(var(--u)*4)}
+.foot{font-size:calc(var(--u)*22);color:#5c6b7c;line-height:1.9;padding:calc(var(--u)*10) calc(var(--u)*6) 0}
+.foot .ft{font-size:calc(var(--u)*24);color:#12202e;font-weight:700;margin-top:calc(var(--u)*14)}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var A = (function(){
+const RHO20 = [
+0.99823,0.99636,0.99453,0.99275,0.99103,0.98938,0.98780,0.98627,0.98478,0.98331,
+0.98187,0.98047,0.97910,0.97775,0.97643,0.97514,0.97387,0.97259,0.97129,0.96997,
+0.96864,0.96729,0.96592,0.96453,0.96312,0.96168,0.96020,0.95867,0.95710,0.95548,
+0.95382,0.95212,0.95038,0.94860,0.94679,0.94494,0.94306,0.94114,0.93919,0.93720,
+0.93518,0.93314,0.93107,0.92897,0.92685,0.92472,0.92257,0.92041,0.91823,0.91604,
+0.91384,0.91160,0.90936,0.90711,0.90485,0.90258,0.90031,0.89803,0.89574,0.89344,
+0.89113,0.88882,0.88650,0.88417,0.88183,0.87948,0.87713,0.87477,0.87241,0.87004,
+0.86766,0.86527,0.86287,0.86047,0.85806,0.85564,0.85322,0.85079,0.84835,0.84590,
+0.84344,0.84096,0.83848,0.83599,0.83348,0.83095,0.82840,0.82583,0.82323,0.82062,
+0.81797,0.81529,0.81257,0.80983,0.80705,0.80424,0.80138,0.79846,0.79547,0.79243,
+0.78934
+];
+
+// 温度项系数: D(t) = D25 + a*(t-25) + b*(t-25)^2 + c*(t-25)^3
+// 来源: U.S. Bureau of Standards Scientific Paper No.197（酒精水溶液热膨胀与比重，10~40℃ 实测拟合）
+const NBS_W  = [0,4.907,9.984,19.122,22.918,30.086,39.988,49.961,59.976,70.012,80.036,90.037,99.913];
+const NBS_A  = [-2565,-2684,-3119,-4526,-5224,-6431,-7488,-8033,-8358,-8581,-8714,-8746,-8593]; // ×1e-7
+const NBS_B  = [-484,-502,-484,-393,-331,-226,-145,-128,-121,-117,-108,-93,-57];                 // ×1e-8
+const NBS_C  = [319,311,258,180,100,47,-4,-24,-24,-9,-69,-51,-62];                               // ×1e-10
+
+const RHO_ETH20 = 0.78934;   // 无水乙醇 20℃ 密度
+const RHO_WAT20 = 0.99820;   // 水 20℃ 密度
+const T_MIN = 0, T_MAX = 50, T_OK_MIN = 10, T_OK_MAX = 40;  // 输入可到 50℃；40~50℃ 为曲线外推
+
+/* SECTION: kernel-math */
+function interp1(arr, x){                       // 等间距 1% 数组线性插值
+  if(!(x >= 0)) return arr[0];
+  if(x >= arr.length-1) return arr[arr.length-1];
+  const i = Math.floor(x), h = x - i;
+  return arr[i] + (arr[i+1]-arr[i]) * h;
+}
+function interpNBS(arr, w){                     // 非等间距插值
+  if(w <= NBS_W[0]) return arr[0];
+  if(w >= NBS_W[NBS_W.length-1]) return arr[arr.length-1];
+  for(let i=0;i<NBS_W.length-1;i++){
+    if(w <= NBS_W[i+1]){
+      const f = (w - NBS_W[i]) / (NBS_W[i+1] - NBS_W[i]);
+      return arr[i] + (arr[i+1]-arr[i]) * f;
+    }
+  }
+  return arr[arr.length-1];
+}
+function rho20(w){ return interp1(RHO20, w); }  // 质量分数 -> 20℃ 密度
+
+// 相对 20℃ 的密度偏移（用系数差值，消除两套数据源的常数项差异）
+function tOffset(w, t){
+  const a = interpNBS(NBS_A, w) * 1e-7;
+  const b = interpNBS(NBS_B, w) * 1e-8;
+  const c = interpNBS(NBS_C, w) * 1e-10;
+  const u = t - 25, u20 = -5;
+  return a*(u-u20) + b*(u*u - u20*u20) + c*(u*u*u - u20*u20*u20);
+}
+function rhoAt(w, t){ return rho20(w) + tOffset(w, t); }   // 质量分数 + 温度 -> 密度
+
+// 质量分数 -> 体积酒精度（20℃）
+function wtToVol(w){ return w * rho20(w) / RHO_ETH20; }
+// 体积酒精度 -> 质量分数（迭代收敛）
+function volToWt(a){
+  if(!(a > 0)) return 0;
+  if(a >= 100) return 100;
+  let w = a * 0.82;
+  for(let i=0;i<40;i++){
+    const nw = a * RHO_ETH20 / rho20(w);
+    if(Math.abs(nw - w) < 1e-9){ w = nw; break; }
+    w = nw;
+  }
+  return w;
+}
+// 二分求 f(w)=0，f 在 [0,100] 单调
+function bisect(f, lo, hi){
+  let a = lo, b = hi, fa = f(a), fb = f(b);
+  if(fa === 0) return a;
+  if(fb === 0) return b;
+  if(fa * fb > 0) return null;
+  for(let i=0;i<80;i++){
+    const m = (a+b)/2, fm = f(m);
+    if(fm === 0) return m;
+    if(fa * fm < 0){ b = m; } else { a = m; fa = fm; }
+  }
+  return (a+b)/2;
+}
+// 正向：酒精计读数 + 温度 -> 20℃ 标准酒精度
+function stdFromReading(reading, t){
+  const target = rho20(volToWt(reading));
+  const w = bisect(function(x){ return rhoAt(x, t) - target; }, 0, 100);
+  return w === null ? null : wtToVol(w);
+}
+// 反向：20℃ 标准酒精度 + 温度 -> 酒精计应有读数；越界返回 null
+function readingFromStd(std, t){
+  const target = rhoAt(volToWt(std), t);
+  if(target > rho20(0) || target < rho20(100)) return null;
+  const w = bisect(function(x){ return rho20(x) - target; }, 0, 100);
+  return w === null ? null : wtToVol(w);
+}
+
+/* SECTION: kernel-blend */
+function rhoOfVol(a){ return rho20(volToWt(a)); }      // 数值等同 kg/L
+function wtOfVol(a){ return volToWt(a); }
+function stdOf(a, t){
+  if(a === null || t === null) return null;
+  const s = stdFromReading(clamp(a, 0, 100), clamp(t, T_MIN, T_MAX));
+  return s === null ? clamp(a, 0, 100) : s;
+}
+// 两液按体积混合：总质量与乙醇质量守恒，成品体积由混合后密度反推（含收缩）
+function mixPredict(V1, a1, V2, a2){
+  const m1 = V1 * rhoOfVol(a1), m2 = V2 * rhoOfVol(a2);
+  const m = m1 + m2;
+  if(m <= 0) return null;
+  const e = m1 * wtOfVol(a1) / 100 + m2 * wtOfVol(a2) / 100;
+  const std = wtToVol(e / m * 100);
+  return { std: std, Vout: m / rhoOfVol(std), mass: m, alc: e, alcL: e / RHO_ETH20, m1: m1, m2: m2 };
+}
+// 定成品总量 + 目标度，反推 A、B 各取多少体积
+function mixRecipe(a1, a2, at, Vout){
+  if(Math.abs(a1 - a2) < 0.05) return { err: '两种酒的酒度太接近，并不出新的酒度，请检查 A、B 液读数。' };
+  const lo = Math.min(a1, a2), hi = Math.max(a1, a2);
+  if(at <= lo || at >= hi) return { err: '目标酒度必须落在 ' + lo.toFixed(1) + ' ~ ' + hi.toFixed(1) + ' % vol 之间。' };
+  if(Vout <= 0) return { err: '请填写要出的成品总量。' };
+  const w1 = wtOfVol(a1), w2 = wtOfVol(a2), wt = wtOfVol(at);
+  const r = (wt - w2) / (w1 - w2);
+  const m = Vout * rhoOfVol(at);
+  const Va = r * m / rhoOfVol(a1), Vb = (1 - r) * m / rhoOfVol(a2);
+  return { Va: Va, Vb: Vb, rA: r * 100, take: Va + Vb, mass: m, alc: m * wt / 100 };
+}
+// 往已知量的基础液 A 里加 B 液到目标度（升度或降度均可）
+function mixTopUp(V1, a1, a2, at){
+  if(Math.abs(a1 - a2) < 0.05) return { err: '基础液与添加液酒度相同，加多少都改变不了度数。' };
+  if(V1 <= 0) return { err: '请填写基础液的现有体积。' };
+  const up = a2 > a1;
+  const inRange = up ? (at > a1 && at < a2) : (at < a1 && at > a2);
+  if(!inRange) return { err: '目标酒度要落在 ' + Math.min(a1, a2).toFixed(1) + ' ~ ' + Math.max(a1, a2).toFixed(1) + ' % vol 之间（本次为' + (up ? '升度' : '降度') + '）。' };
+  const w1 = wtOfVol(a1), w2 = wtOfVol(a2), wt = wtOfVol(at);
+  const m1 = V1 * rhoOfVol(a1);
+  const m2 = m1 * (wt - w1) / (w2 - wt);
+  if(!(m2 > 0)) return { err: '按当前数据算不出添加量，请检查三种度数。' };
+  const V2 = m2 / rhoOfVol(a2), m = m1 + m2;
+  return { Vadd: V2, Vout: m / rhoOfVol(at), mass: m, addMass: m2, alc: m * wt / 100, up: up };
+}
+
+function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+
+return {
+  clamp: clamp,
+  T_MIN: T_MIN, T_MAX: T_MAX, T_OK_MIN: T_OK_MIN, T_OK_MAX: T_OK_MAX,
+  RHO_ETH20: RHO_ETH20, RHO_WAT20: RHO_WAT20,
+  rho20: rho20, rhoAt: rhoAt, volToWt: volToWt, wtToVol: wtToVol,
+  rhoOfVol: rhoOfVol, wtOfVol: wtOfVol, stdOf: stdOf,
+  stdFromReading: stdFromReading, readingFromStd: readingFromStd,
+  mixPredict: mixPredict, mixRecipe: mixRecipe, mixTopUp: mixTopUp
+};
+
+})();
+
+var AST = [{"t":"el","id":1,"tag":"view","a":{"class":"wrap"},"c":[{"t":"el","id":2,"tag":"view","a":{"class":"head"},"c":[{"t":"el","id":3,"tag":"view","a":{"class":"ht"},"c":[{"t":"txt","v":"酒精度换算计算器"}]},{"t":"el","id":4,"tag":"view","a":{"class":"hs"},"c":[{"t":"txt","v":"酒精计读数 + 酒液温度 → 20℃ 标准酒度"}]}]},{"t":"el","id":5,"tag":"view","a":{"class":"nav"},"c":[{"t":"el","id":6,"tag":"view","a":{"wx:for":"{{navs}}","wx:key":"id","class":"nv {{mode===item.id?'on':''}}","data-id":"{{item.id}}","bindtap":"onNav"},"c":[{"t":"txt","v":"{{item.name}}"}]}]},{"t":"el","id":7,"tag":"view","a":{"wx:if":"{{mode==='fwd'}}"},"c":[{"t":"el","id":8,"tag":"view","a":{"class":"card"},"c":[{"t":"el","id":9,"tag":"view","a":{"class":"card-title"},"c":[{"t":"txt","v":"实测输入"}]},{"t":"el","id":10,"tag":"view","a":{"class":"card-lead"},"c":[{"t":"txt","v":"读酒精计刻度（弯月面相切处）与酒液温度，即时换算 20℃ 标准酒度。"}]},{"t":"el","id":11,"tag":"view","a":{"class":"field"},"c":[{"t":"el","id":12,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":13,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"酒精计读数"}]},{"t":"el","id":14,"tag":"text","a":{},"c":[{"t":"txt","v":"% vol"}]}]},{"t":"el","id":15,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":16,"tag":"view","a":{"class":"sbtn","data-k":"read","data-d":"-1","bindtap":"onStep","bindtouchstart":"noop"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":17,"tag":"input","a":{"class":"num","type":"text","value":"{{read}}","data-k":"read","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":18,"tag":"view","a":{"class":"sbtn","data-k":"read","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]},{"t":"el","id":19,"tag":"view","a":{"class":"chips"},"c":[{"t":"el","id":20,"tag":"view","a":{"wx:for":"{{readChips}}","wx:key":"*this","class":"chip","data-k":"read","data-v":"{{item}}","bindtap":"onChip"},"c":[{"t":"txt","v":"{{item}}"}]}]}]},{"t":"el","id":21,"tag":"view","a":{"class":"field"},"c":[{"t":"el","id":22,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":23,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"酒液温度"}]},{"t":"el","id":24,"tag":"text","a":{},"c":[{"t":"txt","v":"℃"}]}]},{"t":"el","id":25,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":26,"tag":"view","a":{"class":"sbtn","data-k":"temp","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":27,"tag":"input","a":{"class":"num","type":"text","value":"{{temp}}","data-k":"temp","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":28,"tag":"view","a":{"class":"sbtn","data-k":"temp","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]},{"t":"el","id":29,"tag":"view","a":{"class":"chips"},"c":[{"t":"el","id":30,"tag":"view","a":{"wx:for":"{{tempChips}}","wx:key":"*this","class":"chip","data-k":"temp","data-v":"{{item}}","bindtap":"onChip"},"c":[{"t":"txt","v":"{{item}}℃"}]}]}]}]},{"t":"el","id":31,"tag":"view","a":{"wx:if":"{{fAlert}}","class":"alert"},"c":[{"t":"txt","v":"{{fAlert}}"}]},{"t":"el","id":32,"tag":"view","a":{"class":"result"},"c":[{"t":"el","id":33,"tag":"view","a":{"class":"rcap"},"c":[{"t":"txt","v":"20℃ 标准酒精度"}]},{"t":"el","id":34,"tag":"view","a":{"class":"rmain"},"c":[{"t":"el","id":35,"tag":"view","a":{"class":"big"},"c":[{"t":"txt","v":"{{fStd}}"}]},{"t":"el","id":36,"tag":"view","a":{"class":"runit"},"c":[{"t":"txt","v":"% vol"}]}]},{"t":"el","id":37,"tag":"view","a":{"class":"rnote"},"c":[{"t":"txt","v":"{{fCorr}}"}]},{"t":"el","id":38,"tag":"view","a":{"class":"cells"},"c":[{"t":"el","id":39,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":40,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"质量分数"}]},{"t":"el","id":41,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{fWt}} %"}]}]},{"t":"el","id":42,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":43,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"密度 20℃"}]},{"t":"el","id":44,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{fRho}}"}]}]},{"t":"el","id":45,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":46,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"实测温度密度"}]},{"t":"el","id":47,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{fRhoT}}"}]}]},{"t":"el","id":48,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":49,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"每 1℃ 修正"}]},{"t":"el","id":50,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{fPer}}"}]}]},{"t":"el","id":51,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":52,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"酒精计读数"}]},{"t":"el","id":53,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{fReadShow}}"}]}]},{"t":"el","id":54,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":55,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"酒液温度"}]},{"t":"el","id":56,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{fTempShow}}"}]}]}]}]},{"t":"el","id":57,"tag":"view","a":{"class":"card"},"c":[{"t":"el","id":58,"tag":"view","a":{"class":"card-title"},"c":[{"t":"txt","v":"该读数在各温度下的对照"}]},{"t":"el","id":59,"tag":"view","a":{"class":"tbl"},"c":[{"t":"el","id":60,"tag":"view","a":{"class":"tr hd"},"c":[{"t":"el","id":61,"tag":"view","a":{"class":"tc l"},"c":[{"t":"txt","v":"酒液温度"}]},{"t":"el","id":62,"tag":"view","a":{"class":"tc"},"c":[{"t":"txt","v":"读数"}]},{"t":"el","id":63,"tag":"view","a":{"class":"tc"},"c":[{"t":"txt","v":"20℃标准度"}]},{"t":"el","id":64,"tag":"view","a":{"class":"tc"},"c":[{"t":"txt","v":"修正值"}]}]},{"t":"el","id":65,"tag":"view","a":{"wx:for":"{{fRows}}","wx:key":"temp","class":"tr {{item.cur?'cur':''}}"},"c":[{"t":"el","id":66,"tag":"view","a":{"class":"tc l"},"c":[{"t":"txt","v":"{{item.temp}}℃{{item.ext ? \" *\" : \"\"}}"}]},{"t":"el","id":67,"tag":"view","a":{"class":"tc"},"c":[{"t":"txt","v":"{{item.read}}"}]},{"t":"el","id":68,"tag":"view","a":{"class":"tc"},"c":[{"t":"txt","v":"{{item.std}}"}]},{"t":"el","id":69,"tag":"view","a":{"class":"tc"},"c":[{"t":"txt","v":"{{item.corr}}"}]}]}]},{"t":"el","id":70,"tag":"view","a":{"class":"hint"},"c":[{"t":"txt","v":"数值含义：同一酒精计读数在各酒液温度下对应的 20℃ 标准酒精度。带 * 的行为外推估算（低于 10℃ 或高于 40℃）。"}]}]}]},{"t":"el","id":71,"tag":"view","a":{"wx:if":"{{mode==='rev'}}"},"c":[{"t":"el","id":72,"tag":"view","a":{"class":"card"},"c":[{"t":"el","id":73,"tag":"view","a":{"class":"card-title"},"c":[{"t":"txt","v":"反向核对"}]},{"t":"el","id":74,"tag":"view","a":{"class":"card-lead"},"c":[{"t":"txt","v":"已知应为的标准酒度，核对某温度下酒精计该显示多少。酒温高于 20℃ 时读数会偏高。"}]},{"t":"el","id":75,"tag":"view","a":{"class":"field"},"c":[{"t":"el","id":76,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":77,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"目标标准酒精度（20℃）"}]},{"t":"el","id":78,"tag":"text","a":{},"c":[{"t":"txt","v":"% vol"}]}]},{"t":"el","id":79,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":80,"tag":"view","a":{"class":"sbtn","data-k":"std","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":81,"tag":"input","a":{"class":"num","type":"text","value":"{{std}}","data-k":"std","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":82,"tag":"view","a":{"class":"sbtn","data-k":"std","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]}]},{"t":"el","id":83,"tag":"view","a":{"class":"field"},"c":[{"t":"el","id":84,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":85,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"酒液温度"}]},{"t":"el","id":86,"tag":"text","a":{},"c":[{"t":"txt","v":"℃"}]}]},{"t":"el","id":87,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":88,"tag":"view","a":{"class":"sbtn","data-k":"rtemp","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":89,"tag":"input","a":{"class":"num","type":"text","value":"{{rtemp}}","data-k":"rtemp","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":90,"tag":"view","a":{"class":"sbtn","data-k":"rtemp","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]},{"t":"el","id":91,"tag":"view","a":{"class":"chips"},"c":[{"t":"el","id":92,"tag":"view","a":{"wx:for":"{{tempChips}}","wx:key":"*this","class":"chip","data-k":"rtemp","data-v":"{{item}}","bindtap":"onChip"},"c":[{"t":"txt","v":"{{item}}℃"}]}]}]}]},{"t":"el","id":93,"tag":"view","a":{"wx:if":"{{rAlert}}","class":"alert"},"c":[{"t":"txt","v":"{{rAlert}}"}]},{"t":"el","id":94,"tag":"view","a":{"class":"result"},"c":[{"t":"el","id":95,"tag":"view","a":{"class":"rcap"},"c":[{"t":"txt","v":"酒精计应有的读数"}]},{"t":"el","id":96,"tag":"view","a":{"class":"rmain"},"c":[{"t":"el","id":97,"tag":"view","a":{"class":"big"},"c":[{"t":"txt","v":"{{rOut}}"}]},{"t":"el","id":98,"tag":"view","a":{"class":"runit"},"c":[{"t":"txt","v":"% vol"}]}]},{"t":"el","id":99,"tag":"view","a":{"class":"rnote"},"c":[{"t":"txt","v":"{{rNote}}"}]},{"t":"el","id":100,"tag":"view","a":{"class":"cells"},"c":[{"t":"el","id":101,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":102,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"与标准度之差"}]},{"t":"el","id":103,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{rDiff}}"}]}]},{"t":"el","id":104,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":105,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"质量分数"}]},{"t":"el","id":106,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{rWt}} %"}]}]},{"t":"el","id":107,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":108,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"密度 20℃"}]},{"t":"el","id":109,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{rRho}}"}]}]},{"t":"el","id":110,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":111,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"实测温度密度"}]},{"t":"el","id":112,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{rRhoT}}"}]}]}]}]}]},{"t":"el","id":113,"tag":"view","a":{"wx:if":"{{mode==='water'}}"},"c":[{"t":"el","id":114,"tag":"view","a":{"class":"card"},"c":[{"t":"el","id":115,"tag":"view","a":{"class":"card-title"},"c":[{"t":"txt","v":"降度加水量"}]},{"t":"el","id":116,"tag":"view","a":{"class":"card-lead"},"c":[{"t":"txt","v":"先把原酒读数按温度换算成标准度，再算降到目标酒度需要加多少水。"}]},{"t":"el","id":117,"tag":"view","a":{"class":"field"},"c":[{"t":"el","id":118,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":119,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"原酒酒精计读数"}]},{"t":"el","id":120,"tag":"text","a":{},"c":[{"t":"txt","v":"% vol"}]}]},{"t":"el","id":121,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":122,"tag":"view","a":{"class":"sbtn","data-k":"wread","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":123,"tag":"input","a":{"class":"num","type":"text","value":"{{wread}}","data-k":"wread","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":124,"tag":"view","a":{"class":"sbtn","data-k":"wread","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]}]},{"t":"el","id":125,"tag":"view","a":{"class":"field"},"c":[{"t":"el","id":126,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":127,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"原酒温度"}]},{"t":"el","id":128,"tag":"text","a":{},"c":[{"t":"txt","v":"℃"}]}]},{"t":"el","id":129,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":130,"tag":"view","a":{"class":"sbtn","data-k":"wtemp","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":131,"tag":"input","a":{"class":"num","type":"text","value":"{{wtemp}}","data-k":"wtemp","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":132,"tag":"view","a":{"class":"sbtn","data-k":"wtemp","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]}]},{"t":"el","id":133,"tag":"view","a":{"class":"field"},"c":[{"t":"el","id":134,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":135,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"原酒体积"}]},{"t":"el","id":136,"tag":"text","a":{},"c":[{"t":"txt","v":"{{unitW}}"}]}]},{"t":"el","id":137,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":138,"tag":"view","a":{"class":"sbtn","data-k":"wvol","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":139,"tag":"input","a":{"class":"num","type":"text","value":"{{wvol}}","data-k":"wvol","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":140,"tag":"view","a":{"class":"sbtn","data-k":"wvol","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]},{"t":"el","id":141,"tag":"view","a":{"class":"seg"},"c":[{"t":"el","id":142,"tag":"view","a":{"wx:for":"{{unitList}}","wx:key":"id","class":"sg {{wunit===item.id?'on':''}}","data-k":"wunit","data-v":"{{item.id}}","bindtap":"onUnit"},"c":[{"t":"txt","v":"{{item.name}}"}]}]}]},{"t":"el","id":143,"tag":"view","a":{"class":"field"},"c":[{"t":"el","id":144,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":145,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"目标酒精度（20℃）"}]},{"t":"el","id":146,"tag":"text","a":{},"c":[{"t":"txt","v":"% vol"}]}]},{"t":"el","id":147,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":148,"tag":"view","a":{"class":"sbtn","data-k":"wtarget","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":149,"tag":"input","a":{"class":"num","type":"text","value":"{{wtarget}}","data-k":"wtarget","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":150,"tag":"view","a":{"class":"sbtn","data-k":"wtarget","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]},{"t":"el","id":151,"tag":"view","a":{"class":"chips"},"c":[{"t":"el","id":152,"tag":"view","a":{"wx:for":"{{targetChips}}","wx:key":"*this","class":"chip","data-k":"wtarget","data-v":"{{item}}","bindtap":"onChip"},"c":[{"t":"txt","v":"{{item}}"}]}]}]}]},{"t":"el","id":153,"tag":"view","a":{"wx:if":"{{wAlert}}","class":"alert"},"c":[{"t":"txt","v":"{{wAlert}}"}]},{"t":"el","id":154,"tag":"view","a":{"class":"result"},"c":[{"t":"el","id":155,"tag":"view","a":{"class":"rcap"},"c":[{"t":"txt","v":"需加水量（按质量守恒精算）"}]},{"t":"el","id":156,"tag":"view","a":{"class":"rmain"},"c":[{"t":"el","id":157,"tag":"view","a":{"class":"big"},"c":[{"t":"txt","v":"{{wOut}}"}]},{"t":"el","id":158,"tag":"view","a":{"class":"runit"},"c":[{"t":"txt","v":"{{unitW}}"}]}]},{"t":"el","id":159,"tag":"view","a":{"class":"rnote"},"c":[{"t":"txt","v":"{{wNote}}"}]},{"t":"el","id":160,"tag":"view","a":{"class":"cells"},"c":[{"t":"el","id":161,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":162,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"原酒标准度"}]},{"t":"el","id":163,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{wStd}} % vol"}]}]},{"t":"el","id":164,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":165,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"加水质量"}]},{"t":"el","id":166,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{wKw}} kg"}]}]},{"t":"el","id":167,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":168,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"成品体积"}]},{"t":"el","id":169,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{wVout}} L"}]}]},{"t":"el","id":170,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":171,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"成品质量"}]},{"t":"el","id":172,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{wMout}} kg"}]}]},{"t":"el","id":173,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":174,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"速算法加水"}]},{"t":"el","id":175,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{wSimple}} L"}]}]},{"t":"el","id":176,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":177,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"纯酒精量"}]},{"t":"el","id":178,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{wAlc}} kg"}]}]}]}]},{"t":"el","id":179,"tag":"view","a":{"class":"hint"},"c":[{"t":"txt","v":"精算法按乙醇质量守恒并计入混合体积收缩；速算法是行业常用的 V×(原度/目标度−1)，不计收缩，通常偏少。降度用水应为纯净水或软化水，加浆后充分搅匀、静置，低度酒还需除浊处理，最终以 20℃ 复测为准。"}]}]},{"t":"el","id":180,"tag":"view","a":{"wx:if":"{{mode==='blend'}}"},"c":[{"t":"el","id":181,"tag":"view","a":{"class":"card"},"c":[{"t":"el","id":182,"tag":"view","a":{"class":"card-title"},"c":[{"t":"txt","v":"串酒并勾"}]},{"t":"el","id":183,"tag":"view","a":{"class":"card-lead"},"c":[{"t":"txt","v":"两种不同度数的酒互并，按总质量与乙醇质量双守恒计算，自动计入混合体积收缩；低度酒加高度酒升度也用它。"}]},{"t":"el","id":184,"tag":"view","a":{"class":"seg"},"c":[{"t":"el","id":185,"tag":"view","a":{"wx:for":"{{bmodeList}}","wx:key":"id","class":"sg {{bmode===item.id?'on':''}}","data-k":"bmode","data-v":"{{item.id}}","bindtap":"onBmode"},"c":[{"t":"txt","v":"{{item.name}}"}]}]},{"t":"el","id":186,"tag":"view","a":{"class":"field"},"c":[{"t":"el","id":187,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":188,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"A 液读数 / 温度"}]},{"t":"el","id":189,"tag":"text","a":{},"c":[{"t":"txt","v":"% vol · ℃"}]}]},{"t":"el","id":190,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":191,"tag":"view","a":{"class":"sbtn","data-k":"aread","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":192,"tag":"input","a":{"class":"num","type":"text","value":"{{aread}}","data-k":"aread","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":193,"tag":"view","a":{"class":"sbtn","data-k":"aread","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]},{"t":"el","id":194,"tag":"view","a":{"class":"row","style":"margin-top:calc(var(--u)*14)"},"c":[{"t":"el","id":195,"tag":"view","a":{"class":"sbtn","data-k":"atemp","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":196,"tag":"input","a":{"class":"num","type":"text","value":"{{atemp}}","data-k":"atemp","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":197,"tag":"view","a":{"class":"sbtn","data-k":"atemp","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]},{"t":"el","id":198,"tag":"view","a":{"class":"calcnote"},"c":[{"t":"txt","v":"标准度 "},{"t":"el","id":199,"tag":"text","a":{"class":"hl"},"c":[{"t":"txt","v":"{{bAStd}}"}]},{"t":"txt","v":" % vol　密度 "},{"t":"el","id":200,"tag":"text","a":{"class":"hl"},"c":[{"t":"txt","v":"{{bARho}}"}]}]}]},{"t":"el","id":201,"tag":"view","a":{"class":"field"},"c":[{"t":"el","id":202,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":203,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"B 液读数 / 温度"}]},{"t":"el","id":204,"tag":"text","a":{},"c":[{"t":"txt","v":"% vol · ℃"}]}]},{"t":"el","id":205,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":206,"tag":"view","a":{"class":"sbtn","data-k":"bread","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":207,"tag":"input","a":{"class":"num","type":"text","value":"{{bread}}","data-k":"bread","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":208,"tag":"view","a":{"class":"sbtn","data-k":"bread","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]},{"t":"el","id":209,"tag":"view","a":{"class":"row","style":"margin-top:calc(var(--u)*14)"},"c":[{"t":"el","id":210,"tag":"view","a":{"class":"sbtn","data-k":"btemp","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":211,"tag":"input","a":{"class":"num","type":"text","value":"{{btemp}}","data-k":"btemp","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":212,"tag":"view","a":{"class":"sbtn","data-k":"btemp","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]},{"t":"el","id":213,"tag":"view","a":{"class":"calcnote"},"c":[{"t":"txt","v":"标准度 "},{"t":"el","id":214,"tag":"text","a":{"class":"hl"},"c":[{"t":"txt","v":"{{bBStd}}"}]},{"t":"txt","v":" % vol　密度 "},{"t":"el","id":215,"tag":"text","a":{"class":"hl"},"c":[{"t":"txt","v":"{{bBRho}}"}]}]}]},{"t":"el","id":216,"tag":"view","a":{"class":"field"},"c":[{"t":"el","id":217,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":218,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"体积单位"}]},{"t":"el","id":219,"tag":"text","a":{},"c":[{"t":"txt","v":"斤按该种液体自重折算"}]}]},{"t":"el","id":220,"tag":"view","a":{"class":"seg"},"c":[{"t":"el","id":221,"tag":"view","a":{"wx:for":"{{unitList}}","wx:key":"id","class":"sg {{bunit===item.id?'on':''}}","data-k":"bunit","data-v":"{{item.id}}","bindtap":"onUnit"},"c":[{"t":"txt","v":"{{item.name}}"}]}]}]},{"t":"el","id":222,"tag":"view","a":{"wx:if":"{{bmode==='predict'}}","class":"field"},"c":[{"t":"el","id":223,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":224,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"A 液用量"}]},{"t":"el","id":225,"tag":"text","a":{},"c":[{"t":"txt","v":"{{unitB}}"}]}]},{"t":"el","id":226,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":227,"tag":"view","a":{"class":"sbtn","data-k":"va","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":228,"tag":"input","a":{"class":"num","type":"text","value":"{{va}}","data-k":"va","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":229,"tag":"view","a":{"class":"sbtn","data-k":"va","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]},{"t":"el","id":230,"tag":"view","a":{"class":"lbl","style":"margin-top:calc(var(--u)*20)"},"c":[{"t":"el","id":231,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"B 液用量"}]},{"t":"el","id":232,"tag":"text","a":{},"c":[{"t":"txt","v":"{{unitB}}"}]}]},{"t":"el","id":233,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":234,"tag":"view","a":{"class":"sbtn","data-k":"vb","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":235,"tag":"input","a":{"class":"num","type":"text","value":"{{vb}}","data-k":"vb","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":236,"tag":"view","a":{"class":"sbtn","data-k":"vb","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]}]},{"t":"el","id":237,"tag":"view","a":{"wx:if":"{{bmode==='recipe'}}","class":"field"},"c":[{"t":"el","id":238,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":239,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"要出的成品总量"}]},{"t":"el","id":240,"tag":"text","a":{},"c":[{"t":"txt","v":"{{unitB}}"}]}]},{"t":"el","id":241,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":242,"tag":"view","a":{"class":"sbtn","data-k":"vtotal","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":243,"tag":"input","a":{"class":"num","type":"text","value":"{{vtotal}}","data-k":"vtotal","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":244,"tag":"view","a":{"class":"sbtn","data-k":"vtotal","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]}]},{"t":"el","id":245,"tag":"view","a":{"wx:if":"{{bmode==='topup'}}","class":"field"},"c":[{"t":"el","id":246,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":247,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"基础液（A）现有体积"}]},{"t":"el","id":248,"tag":"text","a":{},"c":[{"t":"txt","v":"{{unitB}}"}]}]},{"t":"el","id":249,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":250,"tag":"view","a":{"class":"sbtn","data-k":"vbase","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":251,"tag":"input","a":{"class":"num","type":"text","value":"{{vbase}}","data-k":"vbase","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":252,"tag":"view","a":{"class":"sbtn","data-k":"vbase","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]}]},{"t":"el","id":253,"tag":"view","a":{"wx:if":"{{bmode!=='predict'}}","class":"field"},"c":[{"t":"el","id":254,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":255,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"目标酒精度（20℃）"}]},{"t":"el","id":256,"tag":"text","a":{},"c":[{"t":"txt","v":"% vol"}]}]},{"t":"el","id":257,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":258,"tag":"view","a":{"class":"sbtn","data-k":"btarget","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":259,"tag":"input","a":{"class":"num","type":"text","value":"{{btarget}}","data-k":"btarget","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":260,"tag":"view","a":{"class":"sbtn","data-k":"btarget","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]}]}]},{"t":"el","id":261,"tag":"view","a":{"wx:if":"{{bAlert}}","class":"alert"},"c":[{"t":"txt","v":"{{bAlert}}"}]},{"t":"el","id":262,"tag":"view","a":{"class":"result"},"c":[{"t":"el","id":263,"tag":"view","a":{"class":"rcap"},"c":[{"t":"txt","v":"{{bCap}}"}]},{"t":"el","id":264,"tag":"view","a":{"class":"rmain"},"c":[{"t":"el","id":265,"tag":"view","a":{"class":"big"},"c":[{"t":"txt","v":"{{bOut}}"}]},{"t":"el","id":266,"tag":"view","a":{"class":"runit"},"c":[{"t":"txt","v":"{{bOutUnit}}"}]}]},{"t":"el","id":267,"tag":"view","a":{"wx:if":"{{bRow2On}}","class":"rmain2"},"c":[{"t":"el","id":268,"tag":"view","a":{"class":"rcap2"},"c":[{"t":"txt","v":"{{bRow2Cap}}"}]},{"t":"el","id":269,"tag":"view","a":{"class":"big2"},"c":[{"t":"txt","v":"{{bRow2}}"}]},{"t":"el","id":270,"tag":"view","a":{"class":"runit2"},"c":[{"t":"txt","v":"{{bRow2Unit}}"}]}]},{"t":"el","id":271,"tag":"view","a":{"class":"rnote"},"c":[{"t":"txt","v":"{{bNote}}"}]},{"t":"el","id":272,"tag":"view","a":{"class":"cells"},"c":[{"t":"el","id":273,"tag":"view","a":{"wx:for":"{{bCells}}","wx:key":"k","class":"cell"},"c":[{"t":"el","id":274,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"{{item.k}}"}]},{"t":"el","id":275,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{item.v}}"}]}]}]}]},{"t":"el","id":276,"tag":"view","a":{"class":"hint"},"c":[{"t":"txt","v":"并勾按 20℃ 体积口径计算：两种酒的取用量之和通常略大于成品体积，差额就是混合体积收缩——这是量杯直接勾最容易失准的地方。目标度落在两种酒之外会直接提示算不出来。含糖、呈色的酒样需蒸馏后再测酒度。"}]}]},{"t":"el","id":277,"tag":"view","a":{"wx:if":"{{mode==='ref'}}"},"c":[{"t":"el","id":278,"tag":"view","a":{"class":"card"},"c":[{"t":"el","id":279,"tag":"view","a":{"class":"card-title"},"c":[{"t":"txt","v":"浓度对照"}]},{"t":"el","id":280,"tag":"view","a":{"class":"card-lead"},"c":[{"t":"txt","v":"体积酒精度、质量分数、20℃ 密度三者互查（均为 20℃ 基准）。"}]},{"t":"el","id":281,"tag":"view","a":{"class":"seg"},"c":[{"t":"el","id":282,"tag":"view","a":{"wx:for":"{{ctypeList}}","wx:key":"id","class":"sg {{ctype===item.id?'on':''}}","data-k":"ctype","data-v":"{{item.id}}","bindtap":"onCtype"},"c":[{"t":"txt","v":"{{item.name}}"}]}]},{"t":"el","id":283,"tag":"view","a":{"class":"field"},"c":[{"t":"el","id":284,"tag":"view","a":{"class":"lbl"},"c":[{"t":"el","id":285,"tag":"text","a":{"class":"l-name"},"c":[{"t":"txt","v":"{{cLabel}}"}]},{"t":"el","id":286,"tag":"text","a":{},"c":[{"t":"txt","v":"{{cUnit}}"}]}]},{"t":"el","id":287,"tag":"view","a":{"class":"row"},"c":[{"t":"el","id":288,"tag":"view","a":{"class":"sbtn","data-k":"cin","data-d":"-1","bindtap":"onStep"},"c":[{"t":"txt","v":"−"}]},{"t":"el","id":289,"tag":"input","a":{"class":"num","type":"text","value":"{{cin}}","data-k":"cin","bindinput":"onField","inputmode":"decimal"},"c":[]},{"t":"el","id":290,"tag":"view","a":{"class":"sbtn","data-k":"cin","data-d":"1","bindtap":"onStep"},"c":[{"t":"txt","v":"+"}]}]}]}]},{"t":"el","id":291,"tag":"view","a":{"wx:if":"{{cAlert}}","class":"alert"},"c":[{"t":"txt","v":"{{cAlert}}"}]},{"t":"el","id":292,"tag":"view","a":{"class":"result"},"c":[{"t":"el","id":293,"tag":"view","a":{"class":"rcap"},"c":[{"t":"txt","v":"体积酒精度"}]},{"t":"el","id":294,"tag":"view","a":{"class":"rmain"},"c":[{"t":"el","id":295,"tag":"view","a":{"class":"big"},"c":[{"t":"txt","v":"{{cVol}}"}]},{"t":"el","id":296,"tag":"view","a":{"class":"runit"},"c":[{"t":"txt","v":"% vol"}]}]},{"t":"el","id":297,"tag":"view","a":{"class":"rnote"},"c":[{"t":"txt","v":"{{cNote}}"}]},{"t":"el","id":298,"tag":"view","a":{"class":"cells"},"c":[{"t":"el","id":299,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":300,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"质量分数"}]},{"t":"el","id":301,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{cWt}} % wt"}]}]},{"t":"el","id":302,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":303,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"密度 20℃"}]},{"t":"el","id":304,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{cRho}}"}]}]},{"t":"el","id":305,"tag":"view","a":{"class":"cell"},"c":[{"t":"el","id":306,"tag":"view","a":{"class":"ck"},"c":[{"t":"txt","v":"每升含纯酒精"}]},{"t":"el","id":307,"tag":"view","a":{"class":"cv"},"c":[{"t":"txt","v":"{{cAlc}} mL"}]}]}]}]},{"t":"el","id":308,"tag":"view","a":{"class":"card"},"c":[{"t":"el","id":309,"tag":"view","a":{"class":"card-title"},"c":[{"t":"txt","v":"常用度数对照"}]},{"t":"el","id":310,"tag":"view","a":{"class":"tbl"},"c":[{"t":"el","id":311,"tag":"view","a":{"class":"tr hd"},"c":[{"t":"el","id":312,"tag":"view","a":{"class":"tc l"},"c":[{"t":"txt","v":"酒精度 % vol"}]},{"t":"el","id":313,"tag":"view","a":{"class":"tc"},"c":[{"t":"txt","v":"质量分数 % wt"}]},{"t":"el","id":314,"tag":"view","a":{"class":"tc"},"c":[{"t":"txt","v":"密度 20℃"}]}]},{"t":"el","id":315,"tag":"view","a":{"wx:for":"{{cRows}}","wx:key":"vol","class":"tr"},"c":[{"t":"el","id":316,"tag":"view","a":{"class":"tc l"},"c":[{"t":"txt","v":"{{item.vol}}"}]},{"t":"el","id":317,"tag":"view","a":{"class":"tc"},"c":[{"t":"txt","v":"{{item.wt}}"}]},{"t":"el","id":318,"tag":"view","a":{"class":"tc"},"c":[{"t":"txt","v":"{{item.rho}}"}]}]}]}]}]},{"t":"el","id":319,"tag":"view","a":{"class":"card"},"c":[{"t":"el","id":320,"tag":"view","a":{"class":"card-title"},"c":[{"t":"txt","v":"数据依据与使用须知"}]},{"t":"el","id":321,"tag":"view","a":{"class":"foot"},"c":[{"t":"el","id":322,"tag":"view","a":{"class":"ft"},"c":[{"t":"txt","v":"计算依据"}]},{"t":"el","id":323,"tag":"view","a":{},"c":[{"t":"txt","v":"20℃ 乙醇-水密度-浓度表（Perry 化学工程师手册，0.1% 分辨率）+ 酒精水溶液密度随温度变化的三次项系数表（美国标准局 B.S. 197 实测，覆盖 10~40℃）。令 ρ(标准度, 实测温度) = ρ20(酒精计读数)，反解 20℃ 标准酒度，与《酒精计温度与 20℃ 乙醇浓度换算表》同源。"}]},{"t":"el","id":324,"tag":"view","a":{"class":"ft"},"c":[{"t":"txt","v":"与国标表核对"}]},{"t":"el","id":325,"tag":"view","a":{},"c":[{"t":"txt","v":"读数 70 % vol / 30℃ → 66.6（表值 66.7）；读数 100 % vol / 30℃ → 98.2（表值 98.3）；读数 78 % vol / 30℃ → 74.8（表值 74.9）。偏差在 0.2 % vol 以内，优于\"每℃ 0.3 度\"的经验公式。"}]},{"t":"el","id":326,"tag":"view","a":{"class":"ft"},"c":[{"t":"txt","v":"适用范围"}]},{"t":"el","id":327,"tag":"view","a":{},"c":[{"t":"txt","v":"只适用乙醇-水二元体系（蒸馏酒、食用酒精兑水）。黄酒、葡萄酒、配制酒等含糖或呈色酒样必须先蒸馏取馏出液再测。酒精计与温度计须检定合格；读数时酒精计不碰筒壁、视线与弯月面最低处水平，平衡约 5 分钟。输入范围 0~50℃；10~40℃ 为实测数据区，40~50℃ 属曲线外推（表内带 * 行），只作高温摘酒工艺参考，不作定级依据。外推可信度实测核对：曲线外推到 45℃ 时纯水密度算得 0.99026 g/cm³，公开实测 0.99021，差 0.00005；推到 50℃ 算得 0.98813，公开实测 0.98803，差 0.0001，折合酒度误差约 0.1 度以内。无水乙醇 50℃ 算得 0.76312，公开资料给到 0.763~0.765 之间，故高酒度端外推的不确定度约 0.2~0.5 度，只作参考。高温段修正幅度更大：40~50℃ 每 1℃ 约 0.37~0.41 度，常温段约 0.30 度。例如 45℃ 读得 57 度，本工具给 47.5 度，按每度 0.33 的经验公式得 48.75 度，会高估约 1.3 度。"}]}]}]}]}];
+
+(function(){
+"use strict";
+var state = {};
+function storeGet(k){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):''; }catch(e){ return ''; } }
+function storeSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+
+const STEP_CFG = {
+  read:   { min: 0, max: 100, step: 1, dp: 1 },
+  temp:   { min: 0, max: 50, step: 1, dp: 1 },
+  std:    { min: 0, max: 100, step: 1, dp: 1 },
+  rtemp:  { min: 0, max: 50, step: 1, dp: 1 },
+  wread:  { min: 0, max: 100, step: 1, dp: 1 },
+  wtemp:  { min: 0, max: 50, step: 1, dp: 1 },
+  wvol:   { min: 0, max: 1e7, step: 10, dp: 2 },
+  wtarget:{ min: 0.5, max: 100, step: 1, dp: 1 },
+  aread:  { min: 0, max: 100, step: 1, dp: 1 },
+  atemp:  { min: 0, max: 50, step: 1, dp: 1 },
+  bread:  { min: 0, max: 100, step: 1, dp: 1 },
+  btemp:  { min: 0, max: 50, step: 1, dp: 1 },
+  va:     { min: 0, max: 1e7, step: 10, dp: 2 },
+  vb:     { min: 0, max: 1e7, step: 10, dp: 2 },
+  vtotal: { min: 0, max: 1e7, step: 10, dp: 2 },
+  vbase:  { min: 0, max: 1e7, step: 10, dp: 2 },
+  btarget:{ min: 0.5, max: 100, step: 1, dp: 1 },
+  cin:    { min: 0, max: 100, step: 1, dp: 1 }
+};
+
+const DEF = {
+  read: '65.0', temp: '28.0',
+  std: '52.0', rtemp: '28.0',
+  wread: '65.0', wtemp: '28.0', wvol: '100.0', wtarget: '52.0',
+  aread: '65.0', atemp: '20.0', bread: '95.0', btemp: '20.0',
+  va: '100.0', vb: '100.0', vtotal: '1000.0', vbase: '100.0', btarget: '52.0',
+  cin: '52.0'
+};
+
+const INPUT_KEYS = Object.keys(DEF);
+const STORE_KEY = '***';
+const UNITS = { L: { lab: 'L', dp: 2 }, mL: { lab: 'mL', dp: 0 }, jin: { lab: '斤', dp: 1 } };
+
+function n(v) { const x = parseFloat(v); return isFinite(x) ? x : null; }
+function fx(v, d) { return (v === null || v === undefined || !isFinite(v)) ? '—' : v.toFixed(d); }
+
+var PAGE = {
+  data: Object.assign({
+    mode: 'fwd', bmode: 'predict', ctype: 'vol', wunit: 'L', bunit: 'L',
+    navs: [
+      { id: 'fwd', name: '换算' }, { id: 'rev', name: '核对' }, { id: 'water', name: '降度' },
+      { id: 'blend', name: '并勾' }, { id: 'ref', name: '对照' }
+    ],
+    bmodeList: [
+      { id: 'predict', name: '并度预测' }, { id: 'recipe', name: '定总量配方' }, { id: 'topup', name: '往已知量里加' }
+    ],
+    ctypeList: [
+      { id: 'vol', name: '体积度 % vol' }, { id: 'wt', name: '质量分数 % wt' }, { id: 'rho', name: '密度 g/cm³' }
+    ],
+    unitList: [{ id: 'L', name: '升 (L)' }, { id: 'mL', name: '毫升 (mL)' }, { id: 'jin', name: '斤 (500 g)' }],
+    readChips: ['52.0', '60.0', '65.0', '72.0', '95.0'],
+    tempChips: ['10', '15', '20', '25', '28', '30', '35'],
+    targetChips: ['38.0', '42.0', '45.0', '50.0', '52.0'],
+    unitW: 'L', unitB: 'L', cStep: 0.1, cLabel: '体积酒精度', cUnit: '% vol',
+    fAlert: '', rAlert: '', wAlert: '', bAlert: '', cAlert: '',
+    fStd: '—', fCorr: '', fWt: '', fRho: '', fRhoT: '', fPer: '', fReadShow: '', fTempShow: '', fRows: [],
+    rOut: '—', rNote: '', rDiff: '', rWt: '', rRho: '', rRhoT: '',
+    wOut: '—', wNote: '', wStd: '', wKw: '', wVout: '', wMout: '', wSimple: '', wAlc: '',
+    bCap: '并后标准酒精度', bOut: '—', bOutUnit: '% vol', bRow2On: false, bRow2Cap: '', bRow2: '', bRow2Unit: '',
+    bNote: '', bAStd: '', bARho: '', bBStd: '', bBRho: '', bCells: [],
+    cVol: '—', cWt: '', cRho: '', cAlc: '', cNote: '', cRows: []
+  }, DEF),
+
+  onLoad: function () {
+    try {
+      const saved = storeGet(STORE_KEY);
+      if (saved) {
+        const patch = {};
+        for (const k in saved) { if (saved.hasOwnProperty(k)) patch[k] = saved[k]; }
+        this.setData(patch);
+      }
+    } catch (e) {}
+    this.buildRefTable();
+    this.calcAll();
+  },
+
+  keep: function () {
+    const d = this.data, saved = {};
+    for (let i = 0; i < INPUT_KEYS.length; i++) saved[INPUT_KEYS[i]] = d[INPUT_KEYS[i]];
+    saved.mode = d.mode; saved.bmode = d.bmode; saved.ctype = d.ctype;
+    saved.wunit = d.wunit; saved.bunit = d.bunit;
+    try { storeSet(STORE_KEY, saved); } catch (e) {}
+  },
+
+  noop: function () {},
+
+  onNav: function (e) { this.setData({ mode: e.currentTarget.dataset.id }); this.keep(); },
+
+  onField: function (e) {
+    const k = e.currentTarget.dataset.k;
+    const patch = {}; patch[k] = e.detail.value;
+    this.setData(patch); this.calcAll(); this.keep();
+  },
+
+  onChip: function (e) {
+    const ds = e.currentTarget.dataset;
+    const patch = {}; patch[ds.k] = String(ds.v);
+    this.setData(patch); this.calcAll(); this.keep();
+  },
+
+  onStep: function (e) {
+    const ds = e.currentTarget.dataset;
+    const cfg = STEP_CFG[ds.k];
+    if (!cfg) return;
+    const cur = n(this.data[ds.k]);
+    const step = ds.k === 'cin' ? this.data.cStep : cfg.step;
+    const target = (cur === null ? 0 : cur) + Number(ds.d) * step;
+    const val = A.clamp(Math.round(target / step) * step, cfg.min, cfg.max);
+    const dp = ds.k === 'cin' ? (this.data.ctype === 'rho' ? 4 : 1) : cfg.dp;
+    const patch = {}; patch[ds.k] = val.toFixed(dp);
+    this.setData(patch); this.calcAll(); this.keep();
+  },
+
+  onUnit: function (e) {
+    const ds = e.currentTarget.dataset;
+    const patch = {}; patch[ds.k] = ds.v;
+    patch.unitW = this.data.wunit === ds.v ? (ds.k === 'wunit' ? UNITS[ds.v].lab : this.data.unitW) : this.data.unitW;
+    if (ds.k === 'wunit') patch.unitW = UNITS[ds.v].lab;
+    if (ds.k === 'bunit') patch.unitB = UNITS[ds.v].lab;
+    this.setData(patch); this.calcAll(); this.keep();
+  },
+
+  onBmode: function (e) { this.setData({ bmode: e.currentTarget.dataset.v }); this.calcAll(); this.keep(); },
+
+  onCtype: function (e) {
+    const t = e.currentTarget.dataset.v;
+    const cfg = {
+      vol: { step: 0.1, lab: '体积酒精度', unit: '% vol' },
+      wt:  { step: 0.1, lab: '质量分数', unit: '% wt' },
+      rho: { step: 0.0001, lab: '溶液密度', unit: 'g/cm³' }
+    }[t];
+    const cur = n(this.data.cin);
+    let a = this.data.ctype === 'vol' ? cur : (this.data.ctype === 'wt' ? A.wtToVol(cur) : this.aFromRho(cur));
+    if (a === null || !isFinite(a)) a = 52;
+    const shown = t === 'vol' ? a.toFixed(1) : (t === 'wt' ? A.volToWt(a).toFixed(2) : A.rhoOfVol(a).toFixed(4));
+    this.setData({ ctype: t, cStep: cfg.step, cLabel: cfg.lab, cUnit: cfg.unit, cin: shown });
+    this.calcAll(); this.keep();
+  },
+
+  aFromRho: function (rho) {
+    if (rho === null || !isFinite(rho)) return null;
+    let lo = 0, hi = 100;
+    for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (A.rho20(mid) > rho) lo = mid; else hi = mid; }
+    return A.wtToVol((lo + hi) / 2);
+  },
+
+  parsePair: function (kRead, kTemp) {
+    const r = n(this.data[kRead]), t = n(this.data[kTemp]);
+    if (r === null || t === null) return null;
+    if (r < 0 || r > 100) return null;
+    if (t < A.T_MIN || t > A.T_MAX) return null;
+    return { r: r, t: t };
+  },
+
+  /* SECTION: forward */
+  calcFwd: function () {
+    const p = this.parsePair('read', 'temp');
+    const d = {};
+    if (!p) {
+      d.fStd = '—'; d.fCorr = ''; d.fWt = ''; d.fRho = ''; d.fRhoT = ''; d.fPer = ''; d.fRows = [];
+      d.fAlert = '请填写酒精计读数（0~100 % vol）与酒液温度（0~50℃）。';
+      this.setData(d); return;
+    }
+    d.fAlert = p.t > A.T_OK_MAX ? '酒温高于 40℃，已超出实测数据区（10~40℃），结果为曲线外推估算，只作工艺参考。高温摘酒时酒精挥发损失往往比温度修正本身更大，取样要密闭快读，或冷却到 40℃ 以下再测。'
+      : (p.t < A.T_OK_MIN ? '酒温低于 10℃，换算结果按外推给出，仅供参考，建议恒温后复测。' : '');
+    const std = A.stdFromReading(p.r, p.t);
+    d.fStd = fx(std, 1);
+    d.fReadShow = p.r.toFixed(1);
+    d.fTempShow = p.t.toFixed(1) + ' ℃';
+    if (std === null) { d.fCorr = '超出换算范围'; this.setData(d); return; }
+    const diff = std - p.r;
+    d.fCorr = p.t === 20 ? '酒温 20℃，读数即标准度，无需修正'
+      : '修正 ' + (diff >= 0 ? '+' : '') + diff.toFixed(1) + ' 度（酒温 ' + p.t.toFixed(1) + '℃，' + (p.t > 20 ? '读数偏高' : '读数偏低') + '）';
+    const w = A.volToWt(std);
+    d.fWt = fx(w, 2); d.fRho = A.rho20(w).toFixed(4); d.fRhoT = A.rhoAt(w, p.t).toFixed(4);
+    d.fPer = p.t === 20 ? '—' : (diff / (p.t - 20)).toFixed(3) + ' 度';
+    const temps = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50], rows = [];
+    for (let i = 0; i < temps.length; i++) {
+      const s = A.stdFromReading(p.r, temps[i]);
+      rows.push({
+        temp: String(temps[i]), ext: (temps[i] > A.T_OK_MAX || temps[i] < A.T_OK_MIN), read: p.r.toFixed(1), std: s === null ? '—' : s.toFixed(1),
+        corr: s === null ? '—' : (s >= p.r ? '+' : '') + (s - p.r).toFixed(1),
+        cur: temps[i] === Math.round(p.t)
+      });
+    }
+    d.fRows = rows;
+    this.setData(d);
+  },
+
+  /* SECTION: reverse */
+  calcRev: function () {
+    const s = n(this.data.std), t = n(this.data.rtemp), d = {};
+    if (s === null || t === null || s < 0 || s > 100 || t < A.T_MIN || t > A.T_MAX) {
+      d.rOut = '—'; d.rNote = ''; d.rDiff = ''; d.rAlert = '请填写标准酒度（0~100 % vol）与酒液温度（0~50℃）。';
+      this.setData(d); return;
+    }
+    d.rAlert = t > A.T_OK_MAX ? '酒温高于 40℃，超出实测数据区，结果为曲线外推估算，只作工艺参考。'
+      : (t < A.T_OK_MIN ? '酒温低于 10℃，结果按外推给出，仅供参考。' : '');
+    const rd = A.readingFromStd(s, t);
+    const w = A.volToWt(s);
+    d.rWt = fx(w, 2); d.rRho = A.rho20(w).toFixed(4); d.rRhoT = A.rhoAt(w, t).toFixed(4);
+    if (rd === null) {
+      d.rOut = '>100'; d.rDiff = '—';
+      d.rNote = '该温度下应有的密度已超出酒精计量程（大于 100 % vol 刻度），需降温后复测。';
+    } else {
+      d.rOut = fx(rd, 1);
+      d.rDiff = (rd - s >= 0 ? '+' : '') + (rd - s).toFixed(1) + ' 度';
+      d.rNote = '酒温 ' + t.toFixed(1) + '℃ 时，合格酒精计应稳定在此刻度附近；偏差明显请检查酒计或酒度。';
+    }
+    this.setData(d);
+  },
+
+  /* SECTION: water */
+  calcWater: function () {
+    const p = this.parsePair('wread', 'wtemp');
+    const vol = n(this.data.wvol), tg = n(this.data.wtarget), d = {};
+    if (!p || vol === null || tg === null) {
+      d.wOut = '—'; d.wNote = ''; d.wAlert = '请把原酒读数、温度、体积、目标酒度填全。'; this.setData(d); return;
+    }
+    const std = A.stdFromReading(p.r, p.t);
+    if (std === null) { d.wOut = '—'; d.wAlert = '原酒酒度换算超出范围，请检查输入。'; this.setData(d); return; }
+    d.wStd = std.toFixed(1);
+    if (tg <= 0 || tg > 100) { d.wOut = '—'; d.wAlert = '目标酒度应在 0 ~ 100 % vol 之间。'; this.setData(d); return; }
+    if (std <= tg) {
+      d.wOut = '—'; d.wNote = ''; d.wAlert = '原酒标准度 ' + std.toFixed(1) + ' % vol 不高于目标 ' + tg.toFixed(1) + ' % vol，无需加水；要升度请用并勾页加高度酒。';
+      this.setData(d); return;
+    }
+    d.wAlert = p.t > A.T_OK_MAX ? '原酒酒温高于 40℃，标准度按曲线外推估算；高温取样挥发损失大，建议降温复测后再计算加浆量。' : '';
+    const rho1 = A.rhoOfVol(std);
+    let V_L = vol;
+    if (this.data.wunit === 'mL') V_L = vol / 1000;
+    else if (this.data.wunit === 'jin') V_L = vol * 0.5 / rho1;
+    const w1 = A.volToWt(std), w2 = A.volToWt(tg);
+    const mTotal = V_L * 1000 * rho1, mAlc = mTotal * w1 / 100;
+    const mFinal = mAlc / (w2 / 100), mWater = mFinal - mTotal;
+    const VWater = mWater / A.RHO_WAT20 / 1000;
+    const VFinal = mFinal / A.rhoOfVol(tg) / 1000;
+    const VSimple = V_L * (std / tg - 1);
+    const u = this.data.wunit, lab = UNITS[u].lab, dp = UNITS[u].dp;
+    const show = u === 'mL' ? (VWater * 1000).toFixed(0) : (u === 'jin' ? (VWater * 2).toFixed(1) : VWater.toFixed(2));
+    d.wOut = show;
+    d.wNote = '原酒 ' + V_L.toFixed(2) + ' L（' + std.toFixed(1) + ' 度）降到 ' + tg.toFixed(1) + ' 度，需加纯净水约 ' + VWater.toFixed(2) + ' L；搅匀后按 20℃ 复测收口。';
+    d.wKw = (mWater / 1000).toFixed(2);
+    d.wVout = VFinal.toFixed(2);
+    d.wMout = (mFinal / 1000).toFixed(2);
+    d.wSimple = VSimple.toFixed(2);
+    d.wAlc = (mAlc / 1000).toFixed(2);
+    d.unitW = lab;
+    this.setData(d);
+  },
+
+  /* SECTION: blend */
+  bVolIn: function (v, a) {
+    if (v === null) return null;
+    const rho = A.rhoOfVol(a), u = this.data.bunit;
+    if (u === 'mL') return v / 1000;
+    if (u === 'jin') return v * 0.5 / rho;
+    return v;
+  },
+  bFmt: function (L, a) {
+    const u = this.data.bunit, rho = A.rhoOfVol(a);
+    if (!isFinite(L)) return '—';
+    if (u === 'mL') return (L * 1000).toFixed(0);
+    if (u === 'jin') return (L * rho * 2).toFixed(1);
+    return L.toFixed(2);
+  },
+  calcBlend: function () {
+    const pa = this.parsePair('aread', 'atemp'), pb = this.parsePair('bread', 'btemp');
+    const d = { bCells: [], bRow2On: false };
+    if (!pa || !pb) {
+      d.bOut = '—'; d.bNote = ''; d.bAStd = ''; d.bARho = ''; d.bBStd = ''; d.bBRho = '';
+      d.bAlert = '请把 A、B 两种酒的读数（0~100）与温度（0~50℃）填全。';
+      this.setData(d); return;
+    }
+    d.bAlert = '';
+    const a1 = A.stdOf(pa.r, pa.t), a2 = A.stdOf(pb.r, pb.t);
+    d.bAStd = a1.toFixed(1); d.bBStd = a2.toFixed(1);
+    d.bARho = A.rhoOfVol(a1).toFixed(4); d.bBRho = A.rhoOfVol(a2).toFixed(4);
+    const mode = this.data.bmode, lab = UNITS[this.data.bunit].lab;
+    d.unitB = lab;
+
+    if (mode === 'predict') {
+      const V1 = this.bVolIn(n(this.data.va), a1), V2 = this.bVolIn(n(this.data.vb), a2);
+      if (V1 === null || V2 === null || V1 + V2 <= 0) { d.bOut = '—'; d.bAlert = '请填写两种酒的用量（合计要大于 0）。'; this.setData(d); return; }
+      const r = A.mixPredict(V1, a1, V2, a2);
+      d.bCap = '并后标准酒精度'; d.bOut = r.std.toFixed(1); d.bOutUnit = '% vol';
+      d.bRow2On = true; d.bRow2Cap = '成品体积'; d.bRow2 = this.bFmt(r.Vout, r.std); d.bRow2Unit = lab;
+      d.bNote = 'A ' + a1.toFixed(1) + ' 度 + B ' + a2.toFixed(1) + ' 度 → 并出 ' + r.std.toFixed(1) + ' 度；两液取用合计 ' + (V1 + V2).toFixed(2) + ' L，成品 ' + r.Vout.toFixed(2) + ' L。';
+      d.bCells = [
+        { k: '成品质量', v: r.mass.toFixed(2) + ' kg' },
+        { k: '纯酒精', v: r.alc.toFixed(2) + ' kg' },
+        { k: '纯酒精体积', v: r.alcL.toFixed(2) + ' L' },
+        { k: 'A 取用质量', v: r.m1.toFixed(2) + ' kg' },
+        { k: 'B 取用质量', v: r.m2.toFixed(2) + ' kg' },
+        { k: '混合收缩', v: (V1 + V2 - r.Vout).toFixed(2) + ' L' }
+      ];
+    } else if (mode === 'recipe') {
+      const tg = n(this.data.btarget);
+      if (tg === null) { d.bOut = '—'; d.bAlert = '请填写目标酒精度。'; this.setData(d); return; }
+      const vt = this.bVolIn(n(this.data.vtotal), tg);
+      const r = A.mixRecipe(a1, a2, tg, vt === null ? -1 : vt);
+      if (r.err) { d.bOut = '—'; d.bNote = ''; d.bAlert = r.err; this.setData(d); return; }
+      d.bCap = 'A 液（' + a1.toFixed(1) + ' 度）需取'; d.bOut = this.bFmt(r.Va, a1); d.bOutUnit = lab;
+      d.bRow2On = true; d.bRow2Cap = 'B 液（' + a2.toFixed(1) + ' 度）需取'; d.bRow2 = this.bFmt(r.Vb, a2); d.bRow2Unit = lab;
+      d.bNote = '并成 ' + tg.toFixed(1) + ' 度成品 ' + vt.toFixed(2) + ' L：A 液占总质量 ' + r.rA.toFixed(1) + '%，两液取用合计略多于成品（体积收缩）。';
+      d.bCells = [
+        { k: '两液取用合计', v: r.take.toFixed(2) + ' L' },
+        { k: '混合收缩', v: (r.take - vt).toFixed(2) + ' L' },
+        { k: 'A 取用质量', v: (r.Va * A.rhoOfVol(a1)).toFixed(2) + ' kg' },
+        { k: 'B 取用质量', v: (r.mass - r.Va * A.rhoOfVol(a1)).toFixed(2) + ' kg' },
+        { k: '纯酒精', v: r.alc.toFixed(2) + ' kg' },
+        { k: '成品质量', v: r.mass.toFixed(2) + ' kg' }
+      ];
+    } else {
+      const tg = n(this.data.btarget);
+      if (tg === null) { d.bOut = '—'; d.bAlert = '请填写目标酒精度。'; this.setData(d); return; }
+      const Vb0 = this.bVolIn(n(this.data.vbase), a1);
+      const r = A.mixTopUp(Vb0 === null ? -1 : Vb0, a1, a2, tg);
+      if (r.err) { d.bOut = '—'; d.bNote = ''; d.bAlert = r.err; this.setData(d); return; }
+      d.bCap = r.up ? '需加 B 液（升度）' : '需加 B 液（降度）';
+      d.bOut = this.bFmt(r.Vadd, a2); d.bOutUnit = lab;
+      d.bRow2On = true; d.bRow2Cap = '成品体积'; d.bRow2 = this.bFmt(r.Vout, tg); d.bRow2Unit = lab;
+      d.bNote = a1.toFixed(1) + ' 度基础液 ' + (Vb0 === null ? '—' : Vb0.toFixed(2)) + ' L 加 ' + a2.toFixed(1) + ' 度酒 ' + r.Vadd.toFixed(2) + ' L → ' + tg.toFixed(1) + ' 度成品 ' + r.Vout.toFixed(2) + ' L。';
+      d.bCells = [
+        { k: '成品质量', v: r.mass.toFixed(2) + ' kg' },
+        { k: '基础液质量', v: (r.mass - r.addMass).toFixed(2) + ' kg' },
+        { k: '添加液质量', v: r.addMass.toFixed(2) + ' kg' },
+        { k: '纯酒精', v: r.alc.toFixed(2) + ' kg' },
+        { k: '纯酒精体积', v: (r.alc / A.RHO_ETH20).toFixed(2) + ' L' },
+        { k: '酒度变化', v: (tg - a1 >= 0 ? '+' : '') + (tg - a1).toFixed(1) + ' 度' }
+      ];
+    }
+    this.setData(d);
+  },
+
+  /* SECTION: reference */
+  buildRefTable: function () {
+    const list = [30, 38, 42, 45, 50, 52, 55, 60, 65, 70, 75, 80, 90, 95], rows = [];
+    for (let i = 0; i < list.length; i++) {
+      const w = A.volToWt(list[i]);
+      rows.push({ vol: list[i].toFixed(1), wt: w.toFixed(2), rho: A.rho20(w).toFixed(4) });
+    }
+    this.setData({ cRows: rows });
+  },
+  calcRef: function () {
+    const v = n(this.data.cin), t = this.data.ctype, d = {};
+    const range = t === 'rho' ? { min: 0.78934, max: 0.99823, dp: 4 } : { min: 0, max: 100, dp: t === 'wt' ? 2 : 1 };
+    if (v === null || v < range.min || v > range.max) {
+      d.cVol = '—'; d.cWt = ''; d.cRho = ''; d.cAlc = '';
+      d.cAlert = '请输入 ' + range.min.toFixed(range.dp) + ' ~ ' + range.max.toFixed(range.dp) + ' 之间的值。';
+      this.setData(d); return;
+    }
+    d.cAlert = '';
+    let a, w;
+    if (t === 'vol') { a = v; w = A.volToWt(a); }
+    else if (t === 'wt') { w = v; a = A.wtToVol(w); }
+    else {
+      a = this.aFromRho(v);
+      if (a === null || !isFinite(a)) { d.cVol = '—'; d.cAlert = '密度值不在可换算区间内。'; this.setData(d); return; }
+      w = A.volToWt(a);
+    }
+    d.cVol = a.toFixed(1); d.cWt = w.toFixed(2); d.cRho = A.rho20(w).toFixed(4);
+    d.cAlc = (a * 10).toFixed(0); d.cNote = '以 20℃ 为基准；1 度 = 1 % vol';
+    this.setData(d);
+  },
+
+  calcAll: function () {
+    this.calcFwd(); this.calcRev(); this.calcWater(); this.calcBlend(); this.calcRef();
+  },
+
+  onShareAppMessage: function () {
+    return { title: '酒精度温度换算计算器（酒精计读数换算 20℃ 标准酒度）', path: '/pages/index/index' };
+  }
+};
+
+
+var exprCache = {};
+function ev(expr, scope){
+  var f = exprCache[expr];
+  if(!f){ f = exprCache[expr] = new Function("$", "with($){return (" + expr + ")}"); }
+  try{ return f(scope); }catch(e){ return undefined; }
+}
+function interp(str, scope){
+  if(str.indexOf("{{") < 0) return str;
+  var out = "", i = 0, pure = str.trim().indexOf("{{") === 0 && str.trim().lastIndexOf("}}") === str.trim().length - 2;
+  var re = /\{\{([\s\S]*?)\}\}/g, m, last = 0;
+  while((m = re.exec(str))){
+    out += str.slice(last, m.index);
+    var v = ev(m[1], scope);
+    out += (v === undefined || v === null) ? "" : String(v);
+    last = re.lastIndex;
+  }
+  out += str.slice(last);
+  return out;
+}
+
+var EVENTMAP = {bindtap:"click", bindinput:"input", bindtouchstart:"touchstart", catchtap:"click"};
+var TAGMAP = {view:"div", text:"span", input:"input", image:"img", "scroll-view":"div"};
+
+function buildVNode(node, scope, out){
+  if(node.t === "txt"){
+    out.push({t:"txt", v:interp(node.v, scope)});
+    return;
+  }
+  var a = node.a, s = scope;
+  if(a["wx:for"] !== undefined){
+    var list = ev(a["wx:for"].replace(/^\{\{|\}\}$/g, ""), scope) || [];
+    var itemName = a["wx:for-item"] || "item", idxName = a["wx:for-index"] || "index";
+    var bare = {t:"el", id:node.id, tag:node.tag, a:{}, c:node.c};
+    for(var ak in node.a){ if(ak !== "wx:for" && ak !== "wx:for-item" && ak !== "wx:for-index" && ak !== "wx:key") bare.a[ak] = node.a[ak]; }
+    for(var i=0;i<list.length;i++){
+      var sc = Object.create(scope);
+      sc[itemName] = list[i]; sc[idxName] = i;
+      buildVNode(bare, sc, out);
+    }
+    return;
+  }
+  var tag = TAGMAP[node.tag] || node.tag;
+  var attrs = {}, events = {}, bindAttr = null;
+  for(var k in a){
+    if(k.indexOf("wx:") === 0) continue;
+    var v = a[k];
+    if(EVENTMAP[k]){ events[EVENTMAP[k]] = v; continue; }
+    if(k === "value" && tag === "input"){ bindAttr = ev(v.replace(/^\{\{|\}\}$/g, ""), scope); continue; }
+    attrs[k] = interp(v, scope);
+  }
+  var kids = [];
+  var c = node.c, consumed = {};
+  for(var j=0;j<c.length;j++){
+    if(consumed[j]) continue;
+    var ch = c[j];
+    if(ch.t === "el" && ch.a["wx:if"] !== undefined){
+      var yes = ev(ch.a["wx:if"].replace(/^\{\{|\}\}$/g, ""), scope);
+      if(!yes){
+        var hit = false;
+        for(var m2=j+1;m2<c.length;m2++){
+          var nb = c[m2];
+          if(nb.t !== "el") break;
+          if(nb.a["wx:elif"] !== undefined){
+            consumed[m2] = 1;
+            if(!hit && ev(nb.a["wx:elif"].replace(/^\{\{|\}\}$/g, ""), scope)){ buildVNode(nb, scope, kids); hit = true; }
+            continue;
+          }
+          if(nb.a["wx:else"] !== undefined){
+            consumed[m2] = 1;
+            if(!hit) buildVNode(nb, scope, kids);
+            break;
+          }
+          break;
+        }
+        continue;
+      }
+    }
+    if(ch.t === "el" && (ch.a["wx:elif"] !== undefined || ch.a["wx:else"] !== undefined)) continue;
+    buildVNode(ch, scope, kids);
+  }
+  var vn = {t:"el", tag:tag, attrs:attrs, events:events, c:kids};
+  if(bindAttr !== null && bindAttr !== undefined) vn.value = bindAttr;
+  out.push(vn);
+}
+
+function makeEl(vn){
+  var el = document.createElement(vn.tag);
+  applyAttrs(el, vn, true);
+  for(var i=0;i<vn.c.length;i++) el.appendChild(makeNode(vn.c[i]));
+  return el;
+}
+function makeNode(vn){
+  if(vn.t === "txt") return document.createTextNode(vn.v);
+  return makeEl(vn);
+}
+function applyAttrs(el, vn, fresh){
+  var a = vn.attrs;
+  if(fresh){
+    for(var k in a) el.setAttribute(k, a[k]);
+    if(vn.tag === "input"){
+      el.setAttribute("autocomplete", "off");
+      el.setAttribute("autocorrect", "off");
+      el.setAttribute("spellcheck", "false");
+    }
+  } else {
+    var seen = {};
+    for(var k2 in a){
+      seen[k2] = 1;
+      if(el.getAttribute(k2) !== a[k2]) el.setAttribute(k2, a[k2]);
+    }
+    var old = el.__attrs || {};
+    for(var k3 in old){ if(!seen[k3]) el.removeAttribute(k3); }
+  }
+  el.__attrs = a;
+  if(vn.tag === "input"){
+    var val = vn.value === undefined ? "" : String(vn.value);
+    if(document.activeElement !== el && el.value !== val) el.value = val;
+  }
+  var evs = vn.events;
+  if(!el.__binds){
+    el.__binds = {};
+    el.__handlers = {};
+    for(var name in evs){
+      (function(nm){
+        el.__handlers[nm] = function(e){
+          var fn = el.__binds[nm];
+          if(!fn || !PAGE[fn]) return;
+          var ds = {};
+          for(var dk in el.dataset) ds[dk] = el.dataset[dk];
+          var fake = { currentTarget:{dataset:ds}, target:{dataset:ds}, detail:{ value: el.value }, type: nm };
+          PAGE[fn].call(PAGE, fake);
+        };
+        el.addEventListener(nm, el.__handlers[nm]);
+      })(name);
+    }
+  }
+  for(var n2 in evs) el.__binds[n2] = evs[n2];
+  // dataset：data-* 已在 setAttribute 中生效
+}
+function patch(el, vn, path){
+  if(vn.t === "txt"){
+    if(!el || el.nodeType !== 3){ return false; }
+    if(el.nodeValue !== vn.v) el.nodeValue = vn.v;
+    return true;
+  }
+  if(!el || el.nodeType !== 1 || el.tagName.toLowerCase() !== vn.tag){ return false; }
+  applyAttrs(el, vn, false);
+  if(el.childNodes.length !== vn.c.length){ return false; }
+  for(var i=0;i<vn.c.length;i++){
+    if(!patch(el.childNodes[i], vn.c[i])) return false;
+  }
+  return true;
+}
+
+var rootEl = document.getElementById("app");
+var rootV = null;
+var pending = false;
+
+function render(){
+  var scope = Object.create(state);
+  var vnodes = [];
+  for(var i=0;i<AST.length;i++) buildVNode(AST[i], scope, vnodes);
+  var wrap = {t:"el", tag:"div", attrs:{}, events:{}, c:vnodes};
+  if(rootEl.firstChild && patch(rootEl.firstChild, wrap)){ rootV = wrap; return; }
+  var frag = document.createDocumentFragment();
+  var fresh = makeEl(wrap);
+  while(rootEl.firstChild) rootEl.removeChild(rootEl.firstChild);
+  rootEl.appendChild(fresh);
+  rootV = wrap;
+}
+function schedule(){
+  if(pending) return;
+  pending = true;
+  requestAnimationFrame(function(){ pending = false; render(); });
+}
+
+var initialData = PAGE.data || {};
+for(var ik in initialData){ state[ik] = initialData[ik]; }
+PAGE.setData = function(patchObj){
+  for(var k in patchObj){ state[k] = patchObj[k]; }
+  schedule();
+};
+Object.defineProperty(PAGE, "data", {
+  get: function(){ return state; },
+  set: function(v){ for(var k in v) state[k] = v[k]; }
+});
+
+// 启动
+(function boot(){
+  var saved = PAGE.onLoad ? PAGE.onLoad.call(PAGE, {}) : null;
+  if(typeof saved === "object" && saved) { for(var k in saved) state[k] = saved[k]; }
+  PAGE.calcAll.call(PAGE);
+  render();
+  if("serviceWorker" in navigator){
+    var hadController = !!navigator.serviceWorker.controller;
+    var refreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      if(!hadController || refreshing) return;
+      refreshing = true;
+      location.reload();
+    });
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(function(reg){
+        reg.update().catch(function(){});
+        document.addEventListener("visibilitychange", function(){
+          if(document.visibilityState === "visible") reg.update().catch(function(){});
+        });
+        window.addEventListener("online", function(){ reg.update().catch(function(){}); });
+      }).catch(function(){});
+    });
+  }
+  document.addEventListener("touchstart", function(){}, {passive:true});
+})();
+})();
+</script>
+</body>
+</html>
